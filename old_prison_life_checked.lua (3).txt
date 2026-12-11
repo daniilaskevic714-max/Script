@@ -1,0 +1,439 @@
+local p=game.Players.LocalPlayer
+if not p then return end
+if not p.Character then p.CharacterAdded:Wait() end
+wait(1)
+
+local R,H,C
+local function u()
+    C=p.Character
+    if C then R=C:FindFirstChild("HumanoidRootPart")H=C:FindFirstChild("Humanoid")end
+end
+u()
+
+local RS=game:GetService("RunService")
+local Cam=workspace.CurrentCamera
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+    local c=workspace.CurrentCamera
+    if c then Cam=c end
+end)
+local PG=p:WaitForChild("PlayerGui")
+for _,g in ipairs(PG:GetChildren())do if g.Name=="D"then g:Destroy()end end
+
+local S=Instance.new("ScreenGui")
+S.Name="D"S.ResetOnSpawn=false
+local ok=pcall(function()S.Parent=game.CoreGui end)
+if not ok then S.Parent=PG end
+
+local M=Instance.new("Frame",S)
+M.Size=UDim2.new(0,170,0,340)
+M.Position=UDim2.new(0,10,0.5,-170)
+M.BackgroundColor3=Color3.fromRGB(25,25,35)
+M.BorderSizePixel=0
+M.Active=true
+M.Draggable=true
+Instance.new("UICorner",M).CornerRadius=UDim.new(0,8)
+
+local T=Instance.new("TextLabel",M)
+T.Size=UDim2.new(1,0,0,28)
+T.BackgroundColor3=Color3.fromRGB(35,35,50)
+T.Text="🔥 PRISON LIFE"
+T.TextColor3=Color3.new(1,1,1)
+T.Font=Enum.Font.SourceSansBold
+T.TextSize=15
+
+local X=Instance.new("TextButton",T)
+X.Size=UDim2.new(0,22,0,22)
+X.Position=UDim2.new(1,-25,0,3)
+X.BackgroundColor3=Color3.fromRGB(200,50,50)
+X.Text="X"
+X.TextColor3=Color3.new(1,1,1)
+X.Font=Enum.Font.SourceSansBold
+
+local Co=Instance.new("Frame",M)
+Co.Size=UDim2.new(1,-10,1,-32)
+Co.Position=UDim2.new(0,5,0,30)
+Co.BackgroundTransparency=1
+Instance.new("UIListLayout",Co).Padding=UDim.new(0,3)
+
+local B=Instance.new("TextButton",S)
+B.Size=UDim2.new(0,36,0,36)
+B.Position=UDim2.new(0,10,0,10)
+B.BackgroundColor3=Color3.fromRGB(35,35,50)
+B.Text="📋"
+B.TextColor3=Color3.new(1,1,1)
+B.Font=Enum.Font.SourceSansBold
+B.TextSize=16
+Instance.new("UICorner",B).CornerRadius=UDim.new(1,0)
+
+local V=true
+local function tg()V=not V;M.Visible=V end
+B.MouseButton1Click:Connect(tg)
+X.MouseButton1Click:Connect(tg)
+
+local function mb(t,c,cb)
+    local b=Instance.new("TextButton",Co)
+    b.Size=UDim2.new(1,0,0,26)
+    b.BackgroundColor3=c or Color3.fromRGB(55,60,80)
+    b.Text=t;b.TextColor3=Color3.new(1,1,1)
+    b.Font=Enum.Font.SourceSansBold;b.TextSize=13
+    Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
+    b.MouseButton1Click:Connect(cb)
+    return b
+end
+
+local function tp(pos)
+    if pos and R then R.CFrame=CFrame.new(pos+Vector3.new(0,5,0));R.Velocity=Vector3.zero end
+end
+
+local function fp(a)
+    for _,p in ipairs(a)do
+        p=string.lower(p)
+        for _,o in ipairs(workspace:GetDescendants())do
+            if o:IsA("BasePart")and string.find(string.lower(o.Name),p,1,true)then return o.Position end
+            if o:IsA("Model")then
+                local x=o:FindFirstChildWhichIsA("BasePart")
+                if x and string.find(string.lower(o.Name),p,1,true)then return x.Position end
+            end
+        end
+    end
+end
+
+-- BYPASS
+local bp,bc=false
+local function sb()
+    if bc then bc:Disconnect()end
+    bc=RS.Heartbeat:Connect(function()
+        if not bp then return end
+        local ch=p.Character;if not ch then return end
+        local h=ch:FindFirstChild("Humanoid")
+        if not h then return end
+        if h.WalkSpeed<15 then h.WalkSpeed=16 end
+        if h.PlatformStand then h.PlatformStand=false end
+        if h.JumpPower<50 then h.JumpPower=50 end
+        local s=ch:FindFirstChild("StunAnimation")
+        if s then pcall(function()s:Destroy()end)end
+        for _,o in ipairs(ch:GetDescendants())do
+            if o:IsA("BodyVelocity")or o:IsA("BodyGyro")then
+                local n=string.lower(o.Name)
+                if n:find("stun")or n:find("tase")or n:find("ragdoll")then pcall(function()o:Destroy()end)end
+            end
+        end
+    end)
+end
+
+-- TEAM COLOR
+local function gt(pl)
+    if pl.Team then
+        local c=pl.TeamColor.Color
+        if c~=Color3.new(1,1,1)and c~=Color3.new(0,0,0)then return c end
+    end
+    local ch=pl.Character
+    if not ch then return Color3.fromRGB(255,50,50)end
+    local s=ch:FindFirstChild("Shirt")
+    if s then
+        local n=string.lower(s.Name)
+        if n:find("police")or n:find("officer")then return Color3.fromRGB(0,120,255)end
+        if n:find("prison")or n:find("inmate")then return Color3.fromRGB(255,140,0)end
+    end
+    return Color3.fromRGB(200,50,50)
+end
+
+-- HIGHLIGHT
+local ho,hl,hc=false,{},{}
+local function chl()
+    for pl,h in pairs(hl)do pcall(function()h:Destroy()end)end
+    hl={}
+    for pl,c in pairs(hc)do pcall(function()c:Disconnect()end)end
+    hc={}
+end
+local function ah(pl)
+    if pl==p or not pl.Character then return end
+    if hl[pl]then pcall(function()hl[pl]:Destroy()end)end
+    local h=Instance.new("Highlight")
+    h.Name="H"h.Adornee=pl.Character
+    h.FillColor=gt(pl)h.OutlineColor=Color3.new(1,1,1)
+    h.FillTransparency=0.75 h.OutlineTransparency=0
+    h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+    h.Parent=pl.Character
+    hl[pl]=h
+end
+local function sh(pl)
+    if pl==p then return end
+    if pl.Character then pcall(function()ah(pl)end)end
+    local c=pl.CharacterAdded:Connect(function()
+        if ho then wait(0.5)pcall(function()ah(pl)end)end
+    end)
+    if hc[pl]then pcall(function()hc[pl]:Disconnect()end)end
+    hc[pl]=c
+end
+local function th()
+    ho=not ho
+    if ho then for _,pl in ipairs(game.Players:GetPlayers())do sh(pl)end
+    else chl()end
+    return ho
+end
+
+-- DRAWING ESP (Your Module)
+local ee=false
+local eBox=true
+local eTracer=true
+local eName=true
+local eDist=true
+local eHealth=true
+local eHealthOut=true
+local eTeam=false
+local eDistMax=5000
+
+local boxes={}
+local tracers={}
+local nameTags={}
+local distTags={}
+local healthBars={}
+local espSetup={}
+
+local DrawingOK = false
+pcall(function() DrawingOK = (Drawing ~= nil and Drawing.new ~= nil) end)
+local function crTxt(s)
+    if not DrawingOK then return nil end
+    local ok,t=pcall(function() return Drawing.new("Text") end)
+    if not ok or not t then return nil end
+    t.Size=s;t.Center=true;t.Outline=false;t.Visible=false
+    return t
+end
+local function crBar()
+    if not DrawingOK then return nil end
+    local okO,o=pcall(function() return Drawing.new("Square") end)
+    local okB,b=pcall(function() return Drawing.new("Square") end)
+    if not okO or not o or not okB or not b then return nil end
+    o.Thickness=1;o.Filled=true;o.Visible=false;o.Color=Color3.fromRGB(0,0,0)
+    b.Thickness=1;b.Filled=true;b.Visible=false;b.Color=Color3.fromRGB(0,255,0)
+    return{Outline=o,Bar=b}
+end
+local function isEn(pl)
+    if not eTeam then return true end
+    return pl.Team~=p.Team
+end
+local function rmESP(char,pl)
+    if boxes[char]then
+        if boxes[char].Connection then boxes[char].Connection:Disconnect()end
+        if boxes[char].Box then boxes[char].Box:Remove()end
+        boxes[char]=nil
+    end
+    if tracers[char]then
+        if tracers[char].Line then tracers[char].Line:Remove()end
+        tracers[char]=nil
+    end
+    if nameTags[pl]then nameTags[pl]:Remove();nameTags[pl]=nil end
+    if distTags[pl]then distTags[pl]:Remove();distTags[pl]=nil end
+    if healthBars[pl]then
+        if healthBars[pl].Outline then healthBars[pl].Outline:Remove()end
+        if healthBars[pl].Bar then healthBars[pl].Bar:Remove()end
+        healthBars[pl]=nil
+    end
+end
+local function mkESP(char,pl)
+    if not char or boxes[char]or pl==p then return end
+    if not DrawingOK then return end
+    local hrp=char:FindFirstChild("HumanoidRootPart")
+    local head=char:FindFirstChild("Head")
+    local hum=char:FindFirstChild("Humanoid")
+    if not hrp or not head then return end
+    
+    local okBox,box=pcall(function() return Drawing.new("Square") end)
+    local okLine,line=pcall(function() return Drawing.new("Line") end)
+    if not okBox or not box or not okLine or not line then return end
+    box.Visible=false;box.Color=Color3.fromRGB(255,255,255);box.Filled=false;box.Transparency=1;box.Thickness=1
+    line.Visible=false;line.Color=Color3.fromRGB(255,255,255);line.Thickness=1;line.Transparency=1
+    local nameTag=crTxt(11)
+    local distTag=crTxt(11)
+    if not healthBars[pl]then healthBars[pl]=crBar()end
+    if not nameTag or not distTag or not healthBars[pl] then
+        pcall(function() box:Remove() end)
+        pcall(function() line:Remove() end)
+        if nameTag then pcall(function() nameTag:Remove() end) end
+        if distTag then pcall(function() distTag:Remove() end) end
+        return
+    end
+    
+    local con
+    con=RS.RenderStepped:Connect(function()
+        if not ee then
+            if box then box.Visible=false end
+            if line then line.Visible=false end
+            if nameTag then nameTag.Visible=false end
+            if distTag then distTag.Visible=false end
+            if healthBars[pl] and healthBars[pl].Outline and healthBars[pl].Bar then healthBars[pl].Outline.Visible=false;healthBars[pl].Bar.Visible=false end
+            return
+        end
+        if not isEn(pl)then
+            if box then box.Visible=false end
+            if line then line.Visible=false end
+            if nameTag then nameTag.Visible=false end
+            if distTag then distTag.Visible=false end
+            if healthBars[pl] and healthBars[pl].Outline and healthBars[pl].Bar then healthBars[pl].Outline.Visible=false;healthBars[pl].Bar.Visible=false end
+            return
+        end
+        hrp=char:FindFirstChild("HumanoidRootPart")
+        head=char:FindFirstChild("Head")
+        hum=char:FindFirstChild("Humanoid")
+        if not hrp or not head or not hum then return end
+        
+        local pos,vis=Cam:WorldToViewportPoint(hrp.Position)
+        local headPos=Cam:WorldToViewportPoint(head.Position+Vector3.new(0,0.3,0))
+        local legPos=Cam:WorldToViewportPoint(hrp.Position-Vector3.new(0,2.5,0))
+        local dist=(Cam.CFrame.Position-hrp.Position).Magnitude
+        
+        if vis and dist<=eDistMax then
+            local sc=1/(pos.Z*math.tan(math.rad(Cam.FieldOfView*0.5))*2)*100
+            local w,h=math.floor(40*sc),math.floor(62*sc)
+            local pos2=Vector2.new(pos.X-w/2,pos.Y-h/2)
+            
+            if eBox then box.Size=Vector2.new(w,h);box.Position=pos2;box.Visible=true else box.Visible=false end
+            if eTracer then line.From=Vector2.new(Cam.ViewportSize.X/2,Cam.ViewportSize.Y-50);line.To=Vector2.new(pos.X,pos.Y);line.Visible=true else line.Visible=false end
+            if eName then nameTag.Position=Vector2.new(headPos.X,headPos.Y-20);nameTag.Text=pl.Name;nameTag.Color=Color3.fromRGB(255,255,255);nameTag.Visible=true else nameTag.Visible=false end
+            if eDist and R then
+                local d=math.floor((hrp.Position-R.Position).Magnitude)
+                distTag.Position=Vector2.new(legPos.X,legPos.Y+5)
+                distTag.Text=tostring(d).."m";distTag.Color=Color3.fromRGB(255,255,255);distTag.Visible=true
+            else distTag.Visible=false end
+            
+            if eHealth then
+                local hb=healthBars[pl]
+                if hb and hb.Outline and hb.Bar then
+                    local bh=h*0.95;local bw=2
+                    local bx=pos2.X-bw-5;local by=pos2.Y+(h-bh)/2
+                    local pct=hum.Health/hum.MaxHealth
+                    local fh=bh*pct
+                    
+                    if eHealthOut then hb.Outline.Size=Vector2.new(bw+2,bh+2);hb.Outline.Position=Vector2.new(bx-1,by-1);hb.Outline.Visible=true else hb.Outline.Visible=false end
+                    hb.Bar.Size=Vector2.new(bw,fh);hb.Bar.Position=Vector2.new(bx,by+(bh-fh))
+                    if hum.Health<=20 then hb.Bar.Color=Color3.fromRGB(255,0,0)elseif hum.Health<=65 then hb.Bar.Color=Color3.fromRGB(255,255,0)else hb.Bar.Color=Color3.fromRGB(0,255,0)end
+                    hb.Bar.Visible=true
+                end
+            else
+                if healthBars[pl] and healthBars[pl].Outline and healthBars[pl].Bar then healthBars[pl].Outline.Visible=false;healthBars[pl].Bar.Visible=false end
+            end
+        else
+            if box then box.Visible=false end
+            if line then line.Visible=false end
+            if nameTag then nameTag.Visible=false end
+            if distTag then distTag.Visible=false end
+            if healthBars[pl] and healthBars[pl].Outline and healthBars[pl].Bar then healthBars[pl].Outline.Visible=false;healthBars[pl].Bar.Visible=false end
+        end
+    end)
+    
+    boxes[char]={Box=box,Connection=con}
+    tracers[char]={Line=line}
+    nameTags[pl]=nameTag
+    distTags[pl]=distTag
+end
+local function setupESP(pl)
+    if pl==p or espSetup[pl]then return end
+    espSetup[pl]=true
+    pl.CharacterAdded:Connect(function(ch)
+        rmESP(ch,pl);wait(0.1)
+        ch:WaitForChild("HumanoidRootPart",5);ch:WaitForChild("Head",5);ch:WaitForChild("Humanoid",5)
+        mkESP(ch,pl)
+    end)
+    pl.CharacterRemoving:Connect(function(ch)rmESP(ch,pl)end)
+    if pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")and pl.Character:FindFirstChild("Head")and pl.Character:FindFirstChild("Humanoid")then
+        mkESP(pl.Character,pl)
+    end
+end
+local function toggleESP()
+    ee=not ee
+    if ee then
+        for _,pl in ipairs(game.Players:GetPlayers())do
+            if not boxes[pl.Character]then setupESP(pl)end
+        end
+    end
+    return ee
+end
+
+-- PLAYER EVENTS
+game.Players.PlayerAdded:Connect(function(pl)
+    if ho then sh(pl)end
+    setupESP(pl)
+end)
+game.Players.PlayerRemoving:Connect(function(pl)
+    espSetup[pl]=nil
+    if pl.Character then rmESP(pl.Character,pl)end
+    pcall(function()if hl[pl]then hl[pl]:Destroy()end if hc[pl]then hc[pl]:Disconnect()end hl[pl]=nil hc[pl]=nil end)
+end)
+
+-- SPECTATE
+local st,sc=nil
+local function ss()
+    if sc then pcall(function()sc:Disconnect()end)sc=nil end
+    st=nil
+    pcall(function()
+        if p.Character and p.Character:FindFirstChild("Humanoid")then
+            workspace.CurrentCamera.CameraSubject=p.Character.Humanoid
+        end
+    end)
+end
+local function ns()
+    local l=game.Players:GetPlayers()
+    if #l<=1 then return end
+    if not st then
+        for _,pl in ipairs(l)do
+            if pl~=p and pl.Character and pl.Character:FindFirstChild("Humanoid")then st=pl break end
+        end
+    else
+        local i=1
+        for k,pl in ipairs(l)do if pl==st then i=k break end end
+        st=nil
+        for k=1,#l do
+            local n=(i%#l)+1
+            local pl=l[n]
+            if pl~=p and pl~=st and pl.Character and pl.Character:FindFirstChild("Humanoid")then st=pl break end
+            i=n
+        end
+    end
+    if st then
+        pcall(function()workspace.CurrentCamera.CameraSubject=st.Character.Humanoid end)
+        local h=st.Character:FindFirstChild("Humanoid")
+        if h then sc=h.Died:Connect(ss)end
+    end
+end
+
+-- BUTTONS
+mb("🔵 Police",Color3.fromRGB(0,80,150),function()local x=fp({"armory","police","gunroom"})if x then tp(x)end end)
+mb("🔴 Criminal",Color3.fromRGB(150,0,0),function()local x=fp({"criminal","gang"})if x then tp(x)end end)
+mb("🚪 Exit",Color3.fromRGB(50,120,80),function()local x=fp({"gate","exit"})if x then tp(x)end end)
+mb("🔒 Cells",Color3.fromRGB(80,80,100),function()local x=fp({"cell","jail"})if x then tp(x)end end)
+mb("🍽️ Food",Color3.fromRGB(150,120,0),function()local x=fp({"cafeteria","food"})if x then tp(x)end end)
+mb("🔄 Respawn",Color3.fromRGB(120,50,50),function()local h=p.Character and p.Character:FindFirstChild("Humanoid")if h then h.Health=0 end end)
+
+local b1=mb("🛡️ TaserBypass: OFF",Color3.fromRGB(80,80,80),function()
+    bp=not bp
+    if bp then sb()else if bc then bc:Disconnect()bc=nil end end
+    b1.Text=bp and"🛡️ TaserBypass: ON"or"🛡️ TaserBypass: OFF"
+    b1.BackgroundColor3=bp and Color3.fromRGB(0,150,0)or Color3.fromRGB(80,80,80)
+end)
+
+local b2=mb("✨ Highlight: OFF",Color3.fromRGB(80,80,80),function()
+    local on=th()
+    b2.Text=on and"✨ Highlight: ON"or"✨ Highlight: OFF"
+    b2.BackgroundColor3=on and Color3.fromRGB(0,150,0)or Color3.fromRGB(80,80,80)
+end)
+
+local b3=mb("👁️ ESP: OFF",Color3.fromRGB(80,80,80),function()
+    local on=toggleESP()
+    b3.Text=on and"👁️ ESP: ON"or"👁️ ESP: OFF"
+    b3.BackgroundColor3=on and Color3.fromRGB(0,150,0)or Color3.fromRGB(80,80,80)
+end)
+
+mb("⏭️ Spectate",Color3.fromRGB(0,100,100),ns)
+mb("⏹️ StopSpec",Color3.fromRGB(150,50,50),ss)
+
+-- INIT
+for _,pl in ipairs(game.Players:GetPlayers())do setupESP(pl)end
+
+p.CharacterAdded:Connect(function(ch)
+    wait(0.5)
+    u()
+    if bp then sb()end
+end)
+
+print("✅ Prison Life Script Loaded")
